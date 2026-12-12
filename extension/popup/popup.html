@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Review Radar</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body {
+    width: 320px; margin: 0;
+    font: 13px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #fff; color: #0f172a;
+  }
+  header {
+    display: flex; align-items: center; gap: 9px;
+    padding: 12px 14px; background: #0f172a; color: #fff;
+  }
+  header img { width: 22px; height: 22px; border-radius: 5px; }
+  header h1 { margin: 0; font-size: 14px; font-weight: 700; flex: 1; }
+  .switch { position: relative; width: 38px; height: 21px; flex: 0 0 auto; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; inset: 0; background: #475569;
+    border-radius: 999px; cursor: pointer; transition: background .15s;
+  }
+  .slider::before {
+    content: ""; position: absolute; width: 15px; height: 15px; left: 3px; top: 3px;
+    background: #fff; border-radius: 50%; transition: transform .15s;
+  }
+  input:checked + .slider { background: #22c55e; }
+  input:checked + .slider::before { transform: translateX(17px); }
+
+  main { padding: 14px; }
+  .big { display: flex; align-items: baseline; gap: 8px; }
+  .big b { font-size: 32px; line-height: 1; font-variant-numeric: tabular-nums; }
+  .big span { font-size: 12px; color: #475569; }
+  .verdict { margin: 7px 0 12px; font-weight: 600; font-size: 12.5px; }
+
+  .stack { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: #e2e8f0; margin-bottom: 10px; }
+  .stack i { display: block; height: 100%; }
+
+  .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 10px; margin-bottom: 12px; }
+  .legend div { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #475569; }
+  .legend em { width: 9px; height: 9px; border-radius: 2px; flex: 0 0 auto; }
+  .legend b { margin-left: auto; color: #0f172a; font-variant-numeric: tabular-nums; }
+
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0; }
+  .row label { font-size: 12.5px; }
+  input[type=range] { width: 130px; }
+  .val { font-variant-numeric: tabular-nums; font-weight: 700; min-width: 30px; text-align: right; }
+
+  .btns { display: flex; gap: 7px; margin-top: 12px; }
+  button {
+    flex: 1; padding: 8px; border: 1px solid #cbd5e1; border-radius: 8px;
+    background: #f8fafc; color: #0f172a; font-size: 12px; font-weight: 600;
+    cursor: pointer; font-family: inherit;
+  }
+  button:hover { background: #f1f5f9; }
+  button.primary { background: #0f172a; color: #fff; border-color: #0f172a; }
+  button.primary:hover { background: #1e293b; }
+
+  .empty { color: #64748b; font-size: 12.5px; padding: 6px 0 2px; }
+  footer { padding: 10px 14px 13px; border-top: 1px solid #e2e8f0; font-size: 10.5px; color: #94a3b8; line-height: 1.45; }
+  a { color: #2563eb; }
+
+  @media (prefers-color-scheme: dark) {
+    body { background: #0f172a; color: #e2e8f0; }
+    header { background: #020617; }
+    .big span, .legend div, .empty { color: #94a3b8; }
+    .legend b { color: #f1f5f9; }
+    .stack { background: #1e293b; }
+    button { background: #1e293b; color: #e2e8f0; border-color: #334155; }
+    button:hover { background: #334155; }
+    button.primary { background: #e2e8f0; color: #0f172a; border-color: #e2e8f0; }
+    footer { border-top-color: #1e293b; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <img src="../icons/icon48.png" alt="">
+    <h1>Review Radar</h1>
+    <span class="switch">
+      <input type="checkbox" id="enabled" checked>
+      <span class="slider"></span>
+    </span>
+  </header>
+
+  <main>
+    <div id="results" hidden>
+      <div class="big"><b id="pct">—</b><span id="sub"></span></div>
+      <div class="verdict" id="verdict"></div>
+      <div class="stack" id="stack"></div>
+      <div class="legend" id="legend"></div>
+    </div>
+    <div class="empty" id="empty">Open a product page with reviews to scan it.</div>
+
+    <div class="row">
+      <label for="threshold">Flag at</label>
+      <input type="range" id="threshold" min="40" max="90" step="5">
+      <span class="val" id="thresholdVal">60</span>
+    </div>
+    <div class="row">
+      <label for="crossReview">Compare reviews to each other</label>
+      <input type="checkbox" id="crossReview">
+    </div>
+    <div class="row">
+      <label for="showSummary">Show on-page summary</label>
+      <input type="checkbox" id="showSummary">
+    </div>
+
+    <div class="btns">
+      <button class="primary" id="rescan">Rescan page</button>
+      <button id="options">Settings</button>
+    </div>
+  </main>
+
+  <footer>
+    Scores estimate how closely a review's <em>writing style</em> matches AI-generated
+    text. They are evidence, not proof of authorship. Everything runs locally — no
+    review text leaves your browser.
+  </footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>

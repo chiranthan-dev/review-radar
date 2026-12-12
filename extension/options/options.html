@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Review Radar — Settings</title>
+<link rel="stylesheet" href="../src/ui/styles.css">
+<style>
+  :root { color-scheme: light dark; --bg:#f8fafc; --card:#fff; --fg:#0f172a; --muted:#64748b; --line:#e2e8f0; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#020617; --card:#0f172a; --fg:#e2e8f0; --muted:#94a3b8; --line:#1e293b; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 20px 60px; background: var(--bg); color: var(--fg);
+    font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 4px; display: flex; align-items: center; gap: 10px; }
+  h1 img { width: 30px; height: 30px; border-radius: 7px; }
+  .lede { color: var(--muted); margin: 0 0 26px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; margin-bottom: 18px; }
+  h2 { font-size: 15px; margin: 0 0 14px; }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+  .row:last-child { border-bottom: 0; }
+  .row .label { flex: 1; }
+  .row .label small { display: block; color: var(--muted); font-size: 12px; line-height: 1.45; }
+  input[type=range] { width: 190px; }
+  .val { font-variant-numeric: tabular-nums; font-weight: 700; min-width: 32px; text-align: right; }
+  textarea {
+    width: 100%; min-height: 130px; padding: 11px; border: 1px solid var(--line);
+    border-radius: 9px; background: var(--bg); color: var(--fg); font: inherit; resize: vertical;
+  }
+  button {
+    padding: 8px 15px; border: 1px solid var(--line); border-radius: 8px;
+    background: var(--fg); color: var(--card); font: inherit; font-weight: 600; cursor: pointer;
+  }
+  button.ghost { background: transparent; color: var(--fg); }
+  .btnrow { display: flex; gap: 9px; margin-top: 11px; align-items: center; flex-wrap: wrap; }
+  .sites { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 8px; }
+  .sites label { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: 12px; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .note { color: var(--muted); font-size: 12.5px; }
+  code { background: var(--line); padding: 1px 5px; border-radius: 4px; font-size: 12px; }
+  #testOut { margin-top: 14px; }
+  .saved { color: #16a34a; font-size: 12.5px; font-weight: 600; opacity: 0; transition: opacity .2s; }
+  .saved.on { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><img src="../icons/icon128.png" alt=""> Review Radar</h1>
+  <p class="lede">Flags likely AI-generated product reviews and shows you why. Everything runs locally in your browser.</p>
+
+  <section>
+    <h2>Detection</h2>
+    <div class="row">
+      <div class="label">Enabled
+        <small>Turn the extension on or off everywhere.</small></div>
+      <input type="checkbox" id="enabled">
+    </div>
+    <div class="row">
+      <div class="label">Flag threshold
+        <small>Reviews scoring at or above this are counted as "likely AI" in the page summary. Lower catches more, at the cost of more false positives.</small></div>
+      <input type="range" id="flagThreshold" min="40" max="90" step="5">
+      <span class="val" id="flagThresholdVal"></span>
+    </div>
+    <div class="row">
+      <div class="label">Compare reviews to each other
+        <small>Detects reviews on the same listing that share distinctive phrasing — the signature of bulk-generated batches.</small></div>
+      <input type="checkbox" id="crossReview">
+    </div>
+    <div class="row">
+      <div class="label">Rescan automatically
+        <small>Re-run when the page loads more reviews.</small></div>
+      <input type="checkbox" id="autoScan">
+    </div>
+  </section>
+
+  <section>
+    <h2>Display</h2>
+    <div class="row">
+      <div class="label">Inline badges<small>Show the coloured score next to each review.</small></div>
+      <input type="checkbox" id="showBadges">
+    </div>
+    <div class="row">
+      <div class="label">On-page summary<small>Show the floating panel with the page-wide percentage.</small></div>
+      <input type="checkbox" id="showSummary">
+    </div>
+  </section>
+
+  <section>
+    <h2>Sites</h2>
+    <p class="note" style="margin-top:0">Untick a site to skip it.</p>
+    <div class="sites" id="sites"></div>
+  </section>
+
+  <section>
+    <h2>Try it on any text</h2>
+    <p class="note" style="margin-top:0">Paste a review to see the score and the exact signals behind it. Useful for building a sense of when to trust the number.</p>
+    <textarea id="testInput" placeholder="Paste a review here…"></textarea>
+    <div class="btnrow">
+      <button id="testRun">Analyse</button>
+      <button class="ghost" id="testSampleAi">Load an AI-style sample</button>
+      <button class="ghost" id="testSampleHuman">Load a human sample</button>
+    </div>
+    <div id="testOut"></div>
+  </section>
+
+  <section>
+    <h2>How the score is calculated</h2>
+    <p class="note" style="margin-top:0">
+      Each review is measured on the signals below. They are combined with a
+      logistic model whose weights were fitted on a labelled corpus, then the
+      score is pulled toward 50% for short reviews where there is little to go on.
+    </p>
+    <table><thead><tr><th>Signal</th><th>What it measures</th><th class="num">Weight</th></tr></thead>
+    <tbody id="weights"></tbody></table>
+    <p class="note">
+      A positive weight pushes toward "AI"; the negative one is exonerating.
+      <strong>This is a stylometric estimate, not proof.</strong> It measures how
+      closely writing resembles the register of generated text. A polished,
+      promotional-sounding human reviewer can score high; a generated review that
+      someone edited by hand can score low. Use it to decide what to read more
+      carefully, not to accuse anyone.
+    </p>
+  </section>
+
+  <div class="btnrow">
+    <button id="save">Save</button>
+    <button class="ghost" id="reset">Reset to defaults</button>
+    <span class="saved" id="saved">Saved</span>
+  </div>
+</div>
+
+<script src="../src/detector/tokenize.js"></script>
+<script src="../src/detector/lexicons.js"></script>
+<script src="../src/detector/features.js"></script>
+<script src="../src/detector/model.js"></script>
+<script src="../src/detector/duplicates.js"></script>
+<script src="../src/detector/analyze.js"></script>
+<script src="../src/content/ui.js"></script>
+<script src="options.js"></script>
+</body>
+</html>
